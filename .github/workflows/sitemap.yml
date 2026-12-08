@@ -22,20 +22,19 @@ jobs:
         with:
           node-version: 20
 
+      # Адресу бази й публічний ключ беремо з public/index.html — звідти ж,
+      # звідки їх бере сайт. Окремих секретів GitHub навмисно немає: ключ
+      # публічний, а його копія в секретах застаріває непомітно, і тоді база
+      # відхиляє запит («Invalid API key»).
       - name: Generate sitemap
-        env:
-          # Необов'язково. Якщо секрети не задано, адреса бази й публічний
-          # ключ беруться з public/index.html — там, де їх використовує сайт.
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
           node - <<'EOF'
           const fs = require('fs');
           const SITE = 'https://foundtribesofisrael.com/';
           const page = fs.readFileSync('public/index.html', 'utf8');
           const pick = name => (page.match(new RegExp(name + "\\s*=\\s*['\"]([^'\"]+)['\"]")) || [])[1];
-          const url = (process.env.SUPABASE_URL || pick('SUPABASE_URL') || '').replace(/\/+$/, '');
-          const key = process.env.SUPABASE_KEY || pick('SUPABASE_KEY');
+          const url = (pick('SUPABASE_URL') || '').replace(/\/+$/, '');
+          const key = pick('SUPABASE_KEY');
 
           (async () => {
             if (!url || !key) throw new Error('Не знайдено SUPABASE_URL або SUPABASE_KEY');
